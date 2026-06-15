@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>八字命盘 · 丙午 甲午 己未 甲戌</title>
+<style>
+  :root {
+    --bg: #0e0b08;
+    --gold: #d4af6e;
+    --gold-bright: #f3d99c;
+    --ink: #ece4d3;
+    --red: #c44a3c;
+    --green: #6b9a5c;
+    --blue: #5a8ab8;
+    --purple: #a890c8;
+    --cyan: #5ab8a0;
+    --brown: #b8925a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'STSong', 'SimSun', 'PingFang SC', serif;
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.6;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+
+  /* 顶部 */
+  .header {
+    text-align: center;
+    border: 1px solid var(--gold);
+    padding: 24px;
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 4px; left: 4px; right: 4px; bottom: 4px;
+    border: 1px solid var(--gold);
+    pointer-events: none;
+  }
+  .header h1 {
+    font-size: 28px;
+    color: var(--gold);
+    letter-spacing: 8px;
+    margin-bottom: 8px;
+  }
+  .header .subtitle {
+    font-size: 13px;
+    color: var(--gold);
+    opacity: 0.7;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+  .meta {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--ink);
+    opacity: 0.8;
+  }
+  .meta span { border-left: 1px solid var(--gold); padding-left: 12px; }
+  .meta span:first-child { border-left: none; padding-left: 0; }
+
+  /* 四柱表 */
+  .bazi-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+  }
+  .bazi-table th {
+    background: linear-gradient(135deg, #1a1510, #2a2018);
+    color: var(--gold);
+    padding: 12px 8px;
+    font-size: 15px;
+    border: 1px solid #3a3020;
+    letter-spacing: 4px;
+  }
+  .bazi-table td {
+    padding: 10px 8px;
+    text-align: center;
+    border: 1px solid #2a2018;
+    vertical-align: top;
+  }
+  .pillar-main {
+    font-size: 32px;
+    font-weight: bold;
+    color: var(--gold-bright);
+    letter-spacing: 4px;
+  }
+  .pillar-nayin {
+    font-size: 11px;
+    color: var(--brown);
+    margin-top: 4px;
+  }
+  .pillar-shishen {
+    font-size: 12px;
+    color: var(--cyan);
+    margin-top: 4px;
+  }
+  .pillar-canggan {
+    font-size: 11px;
+    color: var(--ink);
+    opacity: 0.7;
+    margin-top: 6px;
+    line-height: 1.8;
+  }
+  .day-master td { background: rgba(212,175,110,0.08); }
+
+  /* 五行统计 */
+  .wuxing-section {
+    margin-bottom: 24px;
+  }
+  .section-title {
+    font-size: 18px;
+    color: var(--gold);
+    border-left: 3px solid var(--gold);
+    padding-left: 12px;
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+  }
+  .wuxing-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .wx-item {
+    flex: 1;
+    min-width: 100px;
+    background: #1a1510;
+    border: 1px solid #2a2018;
+    padding: 12px;
+    text-align: center;
+  }
+  .wx-icon { font-size: 28px; margin-bottom: 6px; }
+  .wx-name { font-size: 13px; color: var(--gold); margin-bottom: 4px; }
+  .wx-level { font-size: 12px; }
+  .wx-strong { color: var(--red); }
+  .wx-weak { color: var(--blue); }
+  .wx-none { color: #666; }
+
+  /* 解读卡片 */
+  .card {
+    background: #1a1510;
+    border: 1px solid #2a2018;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 16px;
+    color: var(--gold);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title::before {
+    content: '◆';
+    color: var(--gold);
+    font-size: 10px;
+  }
+  .card p {
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 10px;
+    color: var(--ink);
+    opacity: 0.9;
+  }
+  .highlight {
+    color: var(--gold-bright);
+    font-weight: bold;
+  }
+  .warning-text { color: var(--red); }
+  .good-text { color: var(--green); }
+
+  /* 大运时间线 */
+  .timeline {
+    position: relative;
+    padding-left: 24px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--gold);
+    opacity: 0.4;
+  }
+  .tl-item {
+    position: relative;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: #1a1510;
+    border: 1px solid #2a2018;
+  }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -20px;
+    top: 16px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  .tl-age { font-size: 12px; color: var(--brown); }
+  .tl-name { font-size: 15px; color: var(--gold-bright); margin: 4px 0; }
+  .tl-note { font-size: 13px; color: var(--ink); opacity: 0.8; }
+
+  /* 三句话总结 */
+  .summary-card {
+    background: linear-gradient(135deg, #1a1510, #0e0b08);
+    border: 1px solid var(--gold);
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .summary-card h3 {
+    color: var(--gold);
+    font-size: 16px;
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+  }
+  .summary-item {
+    font-size: 14px;
+    line-height: 2;
+    color: var(--ink);
+    opacity: 0.9;
+  }
+  .summary-item::before {
+    content: '▶';
+    color: var(--gold);
+    margin-right: 8px;
+    font-size: 10px;
+  }
+
+  /* 免责声明 */
+  .disclaimer {
+    border: 1px dashed var(--red);
+    border-radius: 4px;
+    padding: 16px;
+    font-size: 12px;
+    color: var(--ink);
+    opacity: 0.6;
+    line-height: 1.8;
+    margin-top: 24px;
+  }
+
+  @media (max-width: 720px) {
+    .pillar-main { font-size: 24px; }
+    .meta { flex-direction: column; gap: 4px; }
+    .meta span { border-left: none; padding-left: 0; }
+    .wx-item { min-width: 80px; }
+  }
+</style>
+</head>
+<body>
+<style id="xgs">
+#xgate{position:fixed;z-index:2147483647;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#0a0a0f;font-family:"PingFang SC","Microsoft YaHei",sans-serif;}
+#xgate>div{background:#14141f;border:1px solid rgba(212,175,110,0.15);border-radius:16px;padding:34px 28px 26px;width:350px;text-align:center;box-shadow:0 0 80px rgba(0,0,0,0.5);}
+#xgate h2{font-size:20px;color:#d4af6e;margin-bottom:6px;letter-spacing:2px;}
+#xgate p{font-size:13px;color:#8a8a9a;margin-bottom:20px;}
+#xgate input{width:100%;padding:10px 14px;background:#0d0d1a;border:1px solid rgba(212,175,110,0.18);border-radius:10px;color:#e0d6c2;font-size:15px;text-align:center;outline:none;font-family:inherit;}
+#xgate input:focus{border-color:#d4af6e;box-shadow:0 0 12px rgba(212,175,110,0.1);}
+#xgate .xe{font-size:12px;color:#e74c3c;margin-top:8px;min-height:18px;}
+#xgate button{margin-top:14px;width:100%;padding:10px;border-radius:10px;border:none;background:#d4af6e;color:#0e0b08;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;}
+#xgate button:hover{background:#e6c480;}
+</style>
+<div id="xgate"><div>
+<h2>🔒 命盘加锁</h2>
+<p>请输入正确名称以查看命盘</p>
+<input id="xgi" placeholder="请输入名称..." autocomplete="off" onkeydown="if(event.key==='Enter')xgc()">
+<p class="xe" id="xge"></p>
+<button onclick="xgc()">确认查看</button>
+</div></div>
+<script>
+(function(){
+  var _k='_fv',_n='白易宸';
+  if(sessionStorage.getItem(_k)===_n){z();return;}
+  window.xgc=function(){
+    if(document.getElementById('xgi').value.trim()===_n){sessionStorage.setItem(_k,_n);z();}
+    else{document.getElementById('xge').textContent='名称不正确';document.getElementById('xgi').value='';}
+  };
+  function z(){var g=document.getElementById('xgate'),s=document.getElementById('xgs');g&&g.remove();s&&s.remove();}
+})();
+</script>
+<div class="container">
+
+  <!-- 顶部 -->
+  <div class="header">
+    <h1>八 字 命 盘</h1>
+    <div class="subtitle">Ba Zi Four Pillars Reading</div>
+    <div class="meta">
+      <span>公历 2026-06-14 20:12</span>
+      <span>农历 丙午年四月廿九</span>
+      <span>男命 · 生肖马</span>
+      <span>深圳龙华（真太阳时）</span>
+    </div>
+  </div>
+
+  <!-- 四柱表 -->
+  <table class="bazi-table">
+    <thead>
+      <tr>
+        <th>年柱</th>
+        <th>月柱</th>
+        <th>日柱</th>
+        <th>时柱</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><div class="pillar-main">丙午</div></td>
+        <td><div class="pillar-main">甲午</div></td>
+        <td><div class="pillar-main" style="color:#f3d99c;text-shadow:0 0 12px rgba(243,217,156,0.4)">己未</div></td>
+        <td><div class="pillar-main">甲戌</div></td>
+      </tr>
+      <tr>
+        <td><div class="pillar-nayin">天河水</div></td>
+        <td><div class="pillar-nayin">沙中金</div></td>
+        <td><div class="pillar-nayin">天上火</div></td>
+        <td><div class="pillar-nayin">山头火</div></td>
+      </tr>
+      <tr>
+        <td><div class="pillar-shishen">正印</div></td>
+        <td><div class="pillar-shishen">正官</div></td>
+        <td><div class="pillar-shishen">日主</div></td>
+        <td><div class="pillar-shishen">正官</div></td>
+      </tr>
+      <tr>
+        <td>
+          <div class="pillar-canggan">
+            丁（偏印）<br>己（比肩）
+          </div>
+        </td>
+        <td>
+          <div class="pillar-canggan">
+            丁（偏印）<br>己（比肩）
+          </div>
+        </td>
+        <td class="day-master">
+          <div class="pillar-canggan">
+            己（比肩）<br>丁（偏印）<br>乙（七杀）
+          </div>
+        </td>
+        <td>
+          <div class="pillar-canggan">
+            戊（劫财）<br>辛（食神）<br>丁（偏印）
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 五行统计 -->
+  <div class="wuxing-section">
+    <div class="section-title">五 行 统 计</div>
+    <div class="wuxing-bar">
+      <div class="wx-item">
+        <div class="wx-icon">🔥</div>
+        <div class="wx-name">火</div>
+        <div class="wx-level wx-strong">极旺（丙+午×2+丁×3）</div>
+      </div>
+      <div class="wx-item">
+        <div class="wx-icon">🟫</div>
+        <div class="wx-name">土</div>
+        <div class="wx-level wx-strong">旺（己+未+戌+戊）</div>
+      </div>
+      <div class="wx-item">
+        <div class="wx-icon">🌿</div>
+        <div class="wx-name">木</div>
+        <div class="wx-level" style="color:var(--cyan)">中等（甲×2+乙×2）</div>
+      </div>
+      <div class="wx-item">
+        <div class="wx-icon">⚡</div>
+        <div class="wx-name">金</div>
+        <div class="wx-level wx-weak">极弱（仅辛、庚藏干）</div>
+      </div>
+      <div class="wx-item">
+        <div class="wx-icon">💧</div>
+        <div class="wx-name">水</div>
+        <div class="wx-level wx-none">全缺（四柱无水）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 命格总断 -->
+  <div class="card">
+    <div class="card-title">命格总断</div>
+    <p>日主<span class="highlight">己土</span>，生于午月仲夏，<span class="warning-text">火炎土燥</span>，调候为急。</p>
+    <p>丙火正印透干，年柱丙午、月支午火，<span class="warning-text">三火围攻</span>，己土被烈火烘烤，全局不见一滴水，为本次命盘最大结构性缺陷。</p>
+    <p>甲木正官双透（月干、时干），本为贵气，但甲木生丙火（官生印），丙火生己土（印生身），<span class="highlight">官星被印星"劫走"</span>，官职有名无实、职位高但实权弱。</p>
+    <p>用神首取<span class="good-text">壬水</span>（调候润土），次取<span class="good-text">辛金</span>（泄土生水）。忌神为丙火、午火、未戌燥土。</p>
+  </div>
+
+  <!-- 刑冲合会 -->
+  <div class="card">
+    <div class="card-title">刑冲合会（命盘内部化学反应）</div>
+    <p>🔥 <span class="warning-text">午午自刑</span>：年支与月支午火相刑，火气内斗，自我消耗，精力易耗散。</p>
+    <p>🔥 <span class="warning-text">午未合火</span>：午（年月）+ 未（日），火更旺，土被火化，调候愈加困难。</p>
+    <p>🔥 <span class="warning-text">午戌半合火</span>：午（年月）+ 戌（时），火局成势，全局火炎一片。</p>
+    <p>⚠️ <span class="warning-text">甲己合土</span>：月干甲+日干己，时干甲+日干己，两甲争合日主，<span class="highlight">官星被合化为土（比劫）</span>，权威、规则、上级的力量会被"同化"或"架空"。</p>
+    <p>⚠️ <span class="warning-text">未戌刑+破</span>：日支未 + 时支戌，燥土相刑相破，主中年后期（38岁后）人际关系破损、合作易破裂，脾胃、皮肤易出问题。</p>
+  </div>
+
+  <!-- 神煞解读 -->
+  <div class="card">
+    <div class="card-title">神煞解读</div>
+    <p>🌟 <span class="good-text">年柱</span>：月德贵人（祖上有德，遇难呈祥）+ 禄神（自坐帝旺，底气足）+ 流霞（主血光，小心外伤）</p>
+    <p>🌟 <span class="good-text">月柱</span>：禄神 + 将星（有领导气场，适合带团队）</p>
+    <p>⚠️ <span class="warning-text">日柱</span>：太极贵人（学术天赋）+ 金舆（主富贵）+ <span class="warning-text">八专</span>（专执不服管）+ <span class="warning-text">童子煞</span>（婚姻波折）</p>
+    <p>⚠️ <span class="warning-text">时柱</span>：太极贵人 + 华盖（孤独底色，精神世界丰富）+ <span class="warning-text">童子煞</span>（日时双见童子，感情路曲折，建议晚婚或化解）</p>
+  </div>
+
+  <!-- 大运走势 -->
+  <div class="card">
+    <div class="card-title">大运走势（2033年起运）</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-age">8–17岁 · 2033–2042</div>
+        <div class="tl-name">乙未大运（七杀/比肩）</div>
+        <div class="tl-note">少年七杀，叛逆期明显，未土加重燥气，注意情绪管理。</div>
+      </div>
+      <div class="tl-item" style="border-color:var(--gold)">
+        <div class="tl-age">18–27岁 · 2043–2052</div>
+        <div class="tl-name" style="color:var(--gold-bright)">🔑 丙申大运（正印/伤官）· 关键期</div>
+        <div class="tl-note">申中藏<span class="good-text">壬水</span>（申为水之长生），伤官透出，创造力爆发，调候得力，此20年人生精华之首。</div>
+      </div>
+      <div class="tl-item" style="border-color:var(--gold)">
+        <div class="tl-age">28–37岁 · 2053–2062</div>
+        <div class="tl-name" style="color:var(--gold-bright)">🔑 丁酉大运（偏印/食神）· 黄金期</div>
+        <div class="tl-note">酉中<span class="good-text">辛金食神</span>到位，金水相生，事业财运双收，成家立业最佳窗口。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-age">38–47岁 · 2063–2072</div>
+        <div class="tl-name">戊戌大运（劫财/劫财）· 注意</div>
+        <div class="tl-note warning-text">劫财大运，戌未刑引动，注意财务损耗、合作破裂，守成为上。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-age">48–57岁 · 2073–2082</div>
+        <div class="tl-name">己亥大运（比肩/正财）</div>
+        <div class="tl-note">亥中<span class="good-text">壬水正财</span>，中年转好，财运回升。</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-age">58–67岁 · 2083–2092</div>
+        <div class="tl-name">庚子大运（伤官/偏财）</div>
+        <div class="tl-note">子水偏财，晚年财运安稳，晚景欣然。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 三句话总结 -->
+  <div class="summary-card">
+    <h3>✦ 三句话总结</h3>
+    <div class="summary-item"><span class="highlight">火炎土燥，调候为急</span>——全局无水是最大缺陷，人生需往金水方向走（北方、水边、金融科技行业皆利）。</div>
+    <div class="summary-item"><span class="highlight">官印相生却官被印化</span>——有贵人气场但实权需争，适合独立负责、自己说了算的位置，不宜久居人下。</div>
+    <div class="summary-item"><span class="highlight">18–37岁是人生黄金20年</span>——丙申+丁酉连续金水大运，调候得力，把握此窗口成家立业，38岁后戊戌大运需守成。日时双童子煞，感情路注意波折，建议晚婚或主动化解。</div>
+  </div>
+
+  <!-- 免责声明 -->
+  <div class="disclaimer">
+    ⚠️ 以上为玄学体系的传统解读与象征推演，仅供参考。本回复由 AI 生成，不构成医疗、法律、财务或投资建议；命理是参考，不是定数。涉及健康、法律、重大财务决策请咨询相应专业人士。
+  </div>
+
+</div>
+</body>
+</html>
